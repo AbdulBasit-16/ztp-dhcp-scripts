@@ -1,0 +1,12 @@
+# Build & packaging outputs
+build/
+dist/
+__pycache__/
+*.pyc
+*.exe
+*.log
+
+# Environment-specific provisioning scripts (excluded because they contain device credentials/hashes)
+xr.py
+xr_mpls.py
+.env*

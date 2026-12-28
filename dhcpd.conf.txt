@@ -1,0 +1,34 @@
+# DHCP Server Configuration file.
+#   see /usr/share/doc/dhcp*/dhcpd.conf.example
+#   see dhcpd.conf(5) man page
+#
+DHCPDARGS=eno1;
+
+subnet 192.168.122.0 netmask 255.255.255.0 {
+  range 192.168.122.2 192.168.122.254;
+  option subnet-mask 255.255.255.0;
+  option routers 192.168.122.1;
+  
+  # Boot configuration for iPXE clients based on device PID
+  if exists user-class and option user-class = "iPXE" {
+    # For NCS540 devices
+    if exists vendor-class-identifier and option vendor-class-identifier = "PXEClient:Arch:00009:UNDI:003010:PID:N540X-6Z18G-SYS-A" {
+      filename "http://192.168.122.1:80/ncs540l-aarch64-7.8.1.iso";
+    } else {
+      # Default to another device image if not NCS540
+      filename "http://192.168.122.1:80/asr9k-mini-x64-7.11.2.iso";
+    }
+  } else if exists user-class and option user-class = "xr-config" {
+    # Configuration script for NCS540 devices
+    if exists vendor-class-identifier and option vendor-class-identifier = "PXEClient:Arch:00009:UNDI:003010:PID:N540X-6Z18G-SYS-A" {
+      filename "http://192.168.122.1:80/xr.py";
+    } else {
+      # Default to another script if not NCS540
+      filename "http://192.168.122.1:80/xr_mpls.py";
+    }
+  }
+
+  default-lease-time 28000;
+  max-lease-time 72000;
+  authoritative;
+}
